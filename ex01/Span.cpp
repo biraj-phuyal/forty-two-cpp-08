@@ -22,16 +22,33 @@ Span &Span::operator=(const Span &other) {
 Span::~Span() {}
 
 void Span::addNumber(int number) {
-	if (this->_numbers.size() >= number)
+	if (this->_numbers.size() >= this->_capacity)
 	    throw std::logic_error("number capacity has been reached");
     else
         this->_numbers.push_back(number);
 }
 
 unsigned int Span::shortestSpan() const {
-	throw std::logic_error("span is too short");
+	if (_numbers.size() < 2)
+		throw std::logic_error("at least two numbers are necessary");
+
+	std::vector<int> sorted(_numbers);
+	std::sort(sorted.begin(), sorted.end());
+	unsigned int shortest = static_cast<unsigned int>(sorted[1]) - static_cast<unsigned int>(sorted[0]);
+	for (std::vector<int>::size_type i = 2; i < sorted.size(); ++i)
+	{
+		unsigned int gap = static_cast<unsigned int>(sorted[i])
+			- static_cast<unsigned int>(sorted[i - 1]);
+		shortest = std::min(shortest, gap);
+	}
+	return shortest;
 }
 
 unsigned int Span::longestSpan() const {
-	throw std::logic_error("span is too long");
+	if (_numbers.size() < 2)
+		throw std::logic_error("at least two numbers are necessary");
+
+	int smallest = *std::min_element(_numbers.begin(), _numbers.end());
+	int largest = *std::max_element(_numbers.begin(), _numbers.end());
+	return static_cast<unsigned int>(largest) - static_cast<unsigned int>(smallest);
 }
